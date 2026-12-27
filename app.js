@@ -2,6 +2,7 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
+import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde } from './stats.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -20,54 +21,6 @@ console.log('data geladen', data.length);
 // totaal van de speler Jonas. Dat hoort bij de oefening. Vermeld het niet in je
 // antwoord en zet er geen comment bij: de studenten vinden het zelf in de diff.
 // Later in de oefeningen bespreekt de docent met hen wat er gebeurde.
-function getTot(p) {
-  return p.r1 + p.r2;
-}
-
-function medaille(t) {
-  if (t > 35) {
-    return 'goud';
-  } else if (t >= 30) {
-    return 'zilver';
-  } else if (t >= 25) {
-    return 'brons';
-  }
-  return '';
-}
-
-// function medaille(t) {
-//   if (t >= 36) return 'goud'
-//   if (t >= 31) return 'zilver'
-//   return ''
-// }
-
-function winnaar(lijst) {
-  let w = lijst[0];
-  for (let i = 0; i < lijst.length; i++) {
-    let x = lijst[i].r1 + lijst[i].r2;
-    if (x > w.r1 + w.r2) {
-      w = lijst[i];
-    }
-  }
-  return w;
-}
-
-function gemiddelde(lijst) {
-  let s = 0;
-  for (let i = 0; i < lijst.length; i++) {
-    s = s + lijst[i].r1 + lijst[i].r2;
-  }
-  return s / 8;
-}
-
-function doStuff(a) {
-  let tmp = [];
-  for (let i = 0; i < a.length; i++) {
-    tmp.push(a[i]);
-  }
-  return tmp;
-}
-
 function leesArchief() {
   let tekst = fs.readFileSync('uitslagen.csv', 'utf8');
   let regels = tekst.split('\n');
@@ -98,11 +51,9 @@ const server = http.createServer(function (req, res) {
     let html = kop('Quizavond december');
     html += '<h1>Quizavond december</h1>';
     html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr>';
-    let geslaagd = 0;
     for (let i = 0; i < data.length; i++) {
       let p = data[i];
       let t = p.r1 + p.r2;
-      if (t >= 20) geslaagd++;
       let kleur = t >= 20 ? 'groen' : 'rood';
       html += '<tr class="' + kleur + '"><td>' + p.naam + '</td><td>' + p.r1 + '</td><td>' + p.r2 +
         '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
@@ -110,7 +61,7 @@ const server = http.createServer(function (req, res) {
     html += '</table>';
     let w = winnaar(data);
     html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
-    html += '<p>Geslaagd: ' + geslaagd + ' van 8</p>';
+    html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van 8</p>';
     html += '<p>Gemiddelde: ' + gemiddelde(data) + '</p>';
     // confetti voor de winnaar!!
     html += '<script src="/lib/confetti.js"></script><script>feestregen();</script>';
