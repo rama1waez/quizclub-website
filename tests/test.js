@@ -6,7 +6,7 @@ import {
   gemiddelde,
   meestVerbeterd
 } from '../stats.js';
-import { puntenVoorAntwoord, scoreRonde, totaalscore } from '../quizspel.js';
+import { puntenVoorAntwoord, scoreRonde, totaalscore, vragen } from '../quizspel.js';
 
 let fouten = 0;
 
@@ -24,6 +24,13 @@ check('Gemiste ronde telt als nul', getTot({ r1: 12, r2: 0 }), 12);
 
 check('Juist antwoord geeft 5 punten', puntenVoorAntwoord(true), 5);
 check('Fout antwoord geeft 0 punten', puntenVoorAntwoord(false), 0);
+check('Het spel heeft acht vragen', vragen.length, 8);
+check(
+  'Elke vraag heeft vier keuzes en een geldig juist antwoord',
+  vragen.every((vraag) => vraag.opties.length === 4 &&
+    Number.isInteger(vraag.juist) && vraag.juist >= 0 && vraag.juist < vraag.opties.length),
+  true
+);
 check('Vier juiste antwoorden geven 20 punten', scoreRonde([true, true, true, true]), 20);
 check('Niet beantwoorde vragen tellen als nul', scoreRonde([true, false, true]), 10);
 check('Totaal telt de punten van beide rondes op', totaalscore([
@@ -116,5 +123,5 @@ check(
   JSON.stringify([])
 );
 
-console.log(`${fouten} FOUT van 20 tests`);
+console.log(`${fouten} FOUT van 22 tests`);
 if (fouten > 0) process.exitCode = 1;

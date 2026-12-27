@@ -1,5 +1,5 @@
 Quizclub-website in Node.js. De regels van de quiz staan in README.md.
-app.js: de server en de pagina's. stats.js: de berekeningen.
+app.js: de pagina's, waaronder /quiz. quizspel.js: quizvragen en berekeningen. Verander de quizvragen en spelregels niet zonder expliciete opdracht.
 tests/test.js: de tests.
 data/: scores.json en uitslagen.csv.
 docs/beslissingen/: de decision records.

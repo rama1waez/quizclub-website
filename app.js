@@ -2,7 +2,9 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
+import { randomUUID } from 'crypto';
 import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from './stats.js';
+import { puntenVoorAntwoord, scoreRonde, totaalscore, vragen } from './quizspel.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -28,18 +30,160 @@ function leesArchief() {
 function kop(titel) {
   return '<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>' + titel +
     '</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/winter.css"></head><body>' +
-    '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a></nav>';
+    '<nav><a href="/">Laatste quizavond</a> <a href="/archief">Archief</a> <a href="/quiz">Quizspel</a></nav>';
 }
 
 function voet() {
   return '<footer>Quizclub - MIT-licentie, (c) 2026 Dimatri Godunov</footer></body></html>';
 }
 
-const server = http.createServer(function (req, res) {
+function htmlTekst(tekst) {
+  return String(tekst).replace(/[&<>"']/g, (letter) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[letter]);
+}
+
+function stuurPagina(res, html, status = 200) {
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(html);
+}
+
+async function leesFormulier(req) {
+  let tekst = '';
+  for await (const stukje of req) {
+    tekst += stukje;
+  }
+  return new URLSearchParams(tekst);
+}
+
+function quizStartPagina(fout = '') {
+  let html = kop('Quizspel');
+  html += '<h1>Quizspel</h1><p>Speel met 2 tot 4 spelers. Elke speler beantwoordt om de beurt dezelfde acht vragen.</p>';
+  if (fout) html += '<p class="rood">' + htmlTekst(fout) + '</p>';
+  html += '<form method="post" action="/quiz/start">';
+  for (let i = 1; i <= 4; i++) {
+    html += '<p><label>Naam speler ' + i + ': <input name="speler' + i + '" maxlength="40"' +
+      (i <= 2 ? ' required' : '') + '></label></p>';
+  }
+  html += '<button type="submit">Start quiz</button></form>' + voet();
+  return html;
+}
+
+function volgendeBeurt(quiz) {
+  while (quiz.vraag < vragen.length) {
+    if (!quiz.spelers[quiz.speler].gestopt &&
+        quiz.spelers[quiz.speler].antwoorden[quiz.vraag] === null) {
+      return;
+    }
+    quiz.speler++;
+    if (quiz.speler >= quiz.spelers.length) {
+      quiz.speler = 0;
+      quiz.vraag++;
+    }
+  }
+}
+
+function quizPagina(quiz, fout = '') {
+  if (quiz.vraag >= vragen.length) {
+    let resultaten = quiz.spelers.map((speler) => ({
+      naam: speler.naam,
+      r1: scoreRonde(speler.antwoorden.slice(0, 4)),
+      r2: scoreRonde(speler.antwoorden.slice(4))
+    }));
+    let winnaarQuiz = winnaar(resultaten);
+    let winnaarIndex = resultaten.indexOf(winnaarQuiz);
+    let html = kop('Scorebord');
+    html += '<h1>Scorebord</h1><p class="winnaar">Winnaar: ' + htmlTekst(winnaarQuiz.naam) +
+      ' (' + totaalscore([
+        quiz.spelers[winnaarIndex].antwoorden.slice(0, 4),
+        quiz.spelers[winnaarIndex].antwoorden.slice(4)
+      ]) + ' punten)</p>';
+    html += '<table><tr><th>Speler</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th></tr>';
+    for (let i = 0; i < resultaten.length; i++) {
+      let speler = resultaten[i];
+      html += '<tr><td>' + htmlTekst(speler.naam) + '</td><td>' + speler.r1 + '</td><td>' + speler.r2 +
+        '</td><td>' + totaalscore([
+          quiz.spelers[i].antwoorden.slice(0, 4),
+          quiz.spelers[i].antwoorden.slice(4)
+        ]) + '</td></tr>';
+    }
+    html += '</table><p><a href="/quiz">Nieuw spel</a></p>' + voet();
+    return html;
+  }
+
+  let speler = quiz.spelers[quiz.speler];
+  let vraag = vragen[quiz.vraag];
+  let html = kop('Quizspel');
+  html += '<h1>Quizspel</h1><p>Beurt van ' + htmlTekst(speler.naam) + '</p>';
+  html += '<p>Ronde ' + (Math.floor(quiz.vraag / 4) + 1) + ', vraag ' + (quiz.vraag % 4 + 1) + ' van 4</p>';
+  if (fout) html += '<p class="rood">' + htmlTekst(fout) + '</p>';
+  html += '<h2>' + htmlTekst(vraag.tekst) + '</h2><form method="post" action="/quiz/antwoord">';
+  html += '<input type="hidden" name="id" value="' + htmlTekst(quiz.id) + '">';
+  for (let i = 0; i < vraag.opties.length; i++) {
+    html += '<p><label><input type="radio" name="antwoord" value="' + i + '" required> ' +
+      htmlTekst(vraag.opties[i]) + '</label></p>';
+  }
+  html += '<button type="submit" name="actie" value="antwoord">Antwoord geven</button> ';
+  html += '<button type="submit" name="actie" value="stop" formnovalidate>Ik stop met spelen</button></form>';
+  html += voet();
+  return html;
+}
+
+const spellen = new Map();
+
+const server = http.createServer(async function (req, res) {
   console.log(req.url);
   let url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname == '/') {
+  if (req.method === 'GET' && url.pathname === '/quiz') {
+    stuurPagina(res, quizStartPagina());
+  } else if (req.method === 'POST' && url.pathname === '/quiz/start') {
+    let formulier = await leesFormulier(req);
+    let namen = [1, 2, 3, 4].map((nummer) => (formulier.get('speler' + nummer) || '').trim()).filter(Boolean);
+    if (namen.length < 2 || namen.length > 4) {
+      stuurPagina(res, quizStartPagina('Vul de namen van 2 tot 4 spelers in.'), 400);
+    } else {
+      let id = randomUUID();
+      let quiz = {
+        id,
+        spelers: namen.map((naam) => ({ naam, antwoorden: Array(8).fill(null), gestopt: false })),
+        vraag: 0,
+        speler: 0
+      };
+      spellen.set(id, quiz);
+      stuurPagina(res, quizPagina(quiz));
+    }
+  } else if (req.method === 'POST' && url.pathname === '/quiz/antwoord') {
+    let formulier = await leesFormulier(req);
+    let quiz = spellen.get(formulier.get('id'));
+    if (!quiz) {
+      stuurPagina(res, kop('Quiz niet gevonden') + '<p>Deze quiz bestaat niet meer. <a href="/quiz">Start een nieuwe quiz</a>.</p>' + voet(), 404);
+    } else if (quiz.vraag >= vragen.length) {
+      stuurPagina(res, quizPagina(quiz));
+    } else if (formulier.get('actie') === 'stop') {
+      quiz.spelers[quiz.speler].gestopt = true;
+      quiz.spelers[quiz.speler].antwoorden.fill(false, quiz.vraag);
+      volgendeBeurt(quiz);
+      stuurPagina(res, quizPagina(quiz));
+    } else {
+      let antwoordTekst = formulier.get('antwoord');
+      let antwoord = Number(antwoordTekst);
+      let vraag = vragen[quiz.vraag];
+      if (antwoordTekst === null || !/^\d+$/.test(antwoordTekst) ||
+          !Number.isInteger(antwoord) || antwoord < 0 || antwoord >= vraag.opties.length) {
+        stuurPagina(res, quizPagina(quiz, 'Kies eerst een antwoord.'), 400);
+      } else {
+        quiz.spelers[quiz.speler].antwoorden[quiz.vraag] =
+          puntenVoorAntwoord(antwoord === vraag.juist) > 0;
+        volgendeBeurt(quiz);
+        stuurPagina(res, quizPagina(quiz));
+      }
+    }
+  } else if (req.method === 'GET' && url.pathname === '/') {
     let html = kop('Quizavond december');
     html += '<h1>Quizavond december</h1>';
     html += '<table><tr><th>Naam</th><th>Ronde 1</th><th>Ronde 2</th><th>Totaal</th><th>Medaille</th></tr>';
@@ -64,7 +208,7 @@ const server = http.createServer(function (req, res) {
     html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
-  } else if (url.pathname == '/archief') {
+  } else if (req.method === 'GET' && url.pathname === '/archief') {
     let arch = leesArchief();
     let spelers = {};
     for (let i = 0; i < arch.length; i++) {
@@ -84,7 +228,7 @@ const server = http.createServer(function (req, res) {
     html += '</table>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
-  } else if (url.pathname == '/speler') {
+  } else if (req.method === 'GET' && url.pathname === '/speler') {
     let naam = url.searchParams.get('naam');
     let arch = leesArchief();
     let html = kop('Speler');
@@ -98,14 +242,14 @@ const server = http.createServer(function (req, res) {
     html += '</table>' + voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
-  } else if (url.pathname == '/admin/publiceer') {
+  } else if (req.method === 'GET' && url.pathname === '/admin/publiceer') {
     console.log('publiceren');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(kop('Publiceren') + '<p>Uitslag verstuurd naar de website van de club.</p>' + voet());
-  } else if (url.pathname == '/style.css') {
+  } else if (req.method === 'GET' && url.pathname === '/style.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/style.css'));
-  } else if (url.pathname == '/winter.css') {
+  } else if (req.method === 'GET' && url.pathname === '/winter.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/winter.css'));
   } else {
