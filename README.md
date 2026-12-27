@@ -74,10 +74,12 @@ node tests/test.js
 - Een totaal van minstens 25 punten geeft brons, minstens 30 zilver en minstens 35 goud.
 - De speler met het hoogste totaal wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2. Is ook die score gelijk, dan wint de speler die als eerste in de lijst staat.
 
-## AI-gebruik
-
 ## Meest verbeterd
 
 Onder de tabel staat welke speler het meest vooruitging van ronde 1 naar ronde 2 (ronde 2 min ronde 1). Een gemiste ronde telt als 0. Bij gelijke stand staan alle namen er. Gaat niemand vooruit, dan staat er "Niemand ging vooruit".
 
+## AI-gebruik
+
 GitHub Copilot verplaatste de berekeningen naar `stats.js`, schreef de tests en herstelde de fouten. Ik controleerde dit met `node tests/test.js`, `git diff` en de pagina.
+
+M3: GitHub Copilot maakte het plan, de tests en de code voor Meest verbeterd. Ik controleerde dit met node tests/test.js, git status --short, git diff en de pagina.
