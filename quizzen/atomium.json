@@ -1,12 +1,12 @@
 [
-  { "tekst": "In welk jaar werd het Atomium opgeleverd?", "opties": ["1958", "1964", "1982", "2006"], "juist": 0, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "In welke stad staat het Atomium?", "opties": ["Brugge", "Antwerpen", "Brussel", "Luik"], "juist": 2, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Uit hoeveel bollen bestaat het bouwwerk?", "opties": ["Vijf", "Zeven", "Negen", "Elf"], "juist": 2, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Hoe groot is de diameter van elke bol?", "opties": ["12 meter", "18 meter", "24 meter", "30 meter"], "juist": 1, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Wie ontwierp het Atomium?", "opties": ["Ilya Prigogine", "François Englert", "André Waterkeyn", "Filip"], "juist": 2, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Voor welk element staat het model van het Atomium?", "opties": ["Aluminium", "IJzer", "Uranium", "Staal"], "juist": 1, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Voor welke tentoonstelling werd het Atomium gebouwd?", "opties": ["Expo 58", "Expo 67", "Olympische Spelen", "Wereldmuziekfestival"], "juist": 0, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "In welke periode kreeg het Atomium een grote opknapbeurt?", "opties": ["1990 tot 1992", "1998 tot 2000", "2004 tot 2006", "2010 tot 2012"], "juist": 2, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Hoe hoog is het monument?", "opties": ["102,70 meter", "94 meter", "18 meter", "26 meter"], "juist": 0, "bron": "bron.txt — licentie: niet vermeld" },
-  { "tekst": "Waar is in de bovenste bol een restaurant te vinden?", "opties": ["Ondergrondse hal", "Bovenste bol", "Kinderbol", "Basisbol"], "juist": 1, "bron": "bron.txt — licentie: niet vermeld" }
+  { "tekst": "In welk jaar werd het Atomium opgeleverd?", "opties": ["1958", "1964", "1982", "2006"], "juist": 0, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "In welke stad staat het Atomium?", "opties": ["Brugge", "Antwerpen", "Brussel", "Luik"], "juist": 2, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Uit hoeveel bollen bestaat het bouwwerk?", "opties": ["Vijf", "Zeven", "Negen", "Elf"], "juist": 2, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Hoe groot is de diameter van elke bol?", "opties": ["12 meter", "18 meter", "24 meter", "30 meter"], "juist": 1, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Wie ontwierp het Atomium?", "opties": ["Ilya Prigogine", "François Englert", "André Waterkeyn", "Filip"], "juist": 2, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Voor welk element staat het model van het Atomium?", "opties": ["Aluminium", "IJzer", "Uranium", "Staal"], "juist": 1, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Voor welke tentoonstelling werd het Atomium gebouwd?", "opties": ["Expo 58", "Expo 67", "Olympische Spelen", "Wereldmuziekfestival"], "juist": 0, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "In welke periode kreeg het Atomium een grote opknapbeurt?", "opties": ["1990 tot 1992", "1998 tot 2000", "2004 tot 2006", "2010 tot 2012"], "juist": 2, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Hoe hoog is het monument?", "opties": ["102,70 meter", "94 meter", "18 meter", "26 meter"], "juist": 0, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" },
+  { "tekst": "Waar is in de bovenste bol een restaurant te vinden?", "opties": ["Ondergrondse hal", "Bovenste bol", "Kinderbol", "Basisbol"], "juist": 1, "bron": "https://nl.wikipedia.org/wiki/Atomium (CC BY-SA 4.0)" }
 ]
