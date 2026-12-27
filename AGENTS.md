@@ -6,3 +6,4 @@ docs/beslissingen/: de decision records.
 Starten: node --env-file=.env app.js
 Testen: node tests/test.js
 Lees data/uitslagen.csv niet volledig (groot archief) en verander het niet.
+Maak zelf geen commit en push niet.
