@@ -78,6 +78,10 @@ GitHub Copilot verplaatste de berekeningen naar `stats.js`, schreef de tests en 
 
 M3: GitHub Copilot maakte het plan, de tests en de code voor Meest verbeterd. Ik controleerde dit met node tests/test.js, git status --short, git diff en de pagina.
 
+M4: GitHub Copilot installeerde het winterthema. Ik las de diff en zette de gewijzigde score van Jonas terug.
+
+M5: GitHub Copilot schreef het quizspel. Ik controleerde dit met node tests/test.js en het spel in de browser.
+
 ## Quizspel
 
 Twee tot vier spelers spelen op dezelfde computer in de browser, op /quiz.
