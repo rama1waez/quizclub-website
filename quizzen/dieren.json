@@ -1,0 +1,12 @@
+[
+  { "tekst": "Welk zoogdier kan vliegen?", "opties": ["Vleermuis", "Eekhoorn", "Egel", "Mol"], "juist": 0 },
+  { "tekst": "Hoe heet een babykikker?", "opties": ["Kuiken", "Kalf", "Kikkervisje", "Rups"], "juist": 2 },
+  { "tekst": "Welk dier heeft een slurf?", "opties": ["Neushoorn", "Olifant", "Nijlpaard", "Giraf"], "juist": 1 },
+  { "tekst": "Wat is het grootste dier op aarde?", "opties": ["Afrikaanse olifant", "Walvishaai", "Blauwe vinvis", "Giraffe"], "juist": 2 },
+  { "tekst": "Welke vogel kan niet vliegen en leeft op Antarctica?", "opties": ["Struisvogel", "Pinguïn", "Pauw", "Zwaan"], "juist": 1 },
+  { "tekst": "Hoeveel poten heeft een insect?", "opties": ["Vier", "Zes", "Acht", "Tien"], "juist": 1 },
+  { "tekst": "Welk dier staat bekend om zijn zwart-witte strepen?", "opties": ["Zebra", "Tijger", "Panda", "Stinkdier"], "juist": 0 },
+  { "tekst": "Wat eten panda's vooral?", "opties": ["Vis", "Bamboe", "Insecten", "Gras"], "juist": 1 },
+  { "tekst": "Welk dier bouwt een dam in een rivier?", "opties": ["Otter", "Bever", "Vos", "Das"], "juist": 1 },
+  { "tekst": "Hoe heet een groep wolven?", "opties": ["Kudde", "Roedel", "Zwerm", "School"], "juist": 1 }
+]

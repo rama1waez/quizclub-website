@@ -52,7 +52,8 @@ node tests/test.js
 
 - `app.js`: start de webserver en maakt de pagina's voor de laatste quizavond, het archief en spelers.
 - `stats.js`: berekent totalen, medailles, winnaar, geslaagden en gemiddelde.
-- `quizspel.js`: bevat de quizvragen en berekeningen voor het quizspel.
+- `quizspel.js`: berekent de punten voor het quizspel.
+- `quizzen/`: bevat de quizzen als JSON-bestanden met vragen, vier antwoordopties en het nummer van het juiste antwoord.
 - `tests/test.js`: tests voor de berekeningen en de quizregels.
 - `data/scores.json`: scores van de laatste quizavond.
 - `data/uitslagen.csv`: uitslagen voor het archief.
@@ -92,3 +93,4 @@ Stopt een speler, dan tellen zijn overige vragen als 0.
 
 Start eerst de server zoals hierboven beschreven en open daarna <http://localhost:3000/quiz>.
 Vul de namen van 2 tot 4 spelers in. Geef de computer na elke beurt door aan de volgende speler.
+Kies ook welke quiz je speelt. Het spel gebruikt de eerste acht vragen uit het gekozen JSON-bestand.

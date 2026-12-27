@@ -2,9 +2,10 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
+import path from 'path';
 import { randomUUID } from 'crypto';
 import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from './stats.js';
-import { puntenVoorAntwoord, scoreRonde, totaalscore, vragen } from './quizspel.js';
+import { puntenVoorAntwoord, scoreRonde, totaalscore } from './quizspel.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -14,6 +15,30 @@ if (!SITE_CODE) {
 
 let data = JSON.parse(fs.readFileSync('data/scores.json', 'utf8'));
 console.log('data geladen', data.length);
+
+function laadQuizzen() {
+  let bestanden = fs.readdirSync('quizzen').filter((bestand) => bestand.endsWith('.json')).sort();
+  if (bestanden.length === 0) {
+    throw new Error('Er staan geen quizbestanden in de map quizzen.');
+  }
+
+  return new Map(bestanden.map((bestand) => {
+    let quizvragen = JSON.parse(fs.readFileSync(path.join('quizzen', bestand), 'utf8'));
+    if (!Array.isArray(quizvragen) || quizvragen.length < 8 ||
+        !quizvragen.every((vraag) => vraag !== null && typeof vraag === 'object' &&
+          typeof vraag.tekst === 'string' &&
+          Array.isArray(vraag.opties) && vraag.opties.length === 4 &&
+          vraag.opties.every((optie) => typeof optie === 'string') &&
+          Number.isInteger(vraag.juist) && vraag.juist >= 0 && vraag.juist < vraag.opties.length)) {
+      throw new Error('Ongeldig quizbestand: ' + bestand);
+    }
+    let naam = path.basename(bestand, '.json').replace(/[-_]/g, ' ');
+    naam = naam.charAt(0).toUpperCase() + naam.slice(1);
+    return [bestand, { naam, vragen: quizvragen.slice(0, 8) }];
+  }));
+}
+
+const quizzen = laadQuizzen();
 
 function leesArchief() {
   let tekst = fs.readFileSync('data/uitslagen.csv', 'utf8');
@@ -65,6 +90,11 @@ function quizStartPagina(fout = '') {
   html += '<h1>Quizspel</h1><p>Speel met 2 tot 4 spelers. Elke speler beantwoordt om de beurt dezelfde acht vragen.</p>';
   if (fout) html += '<p class="rood">' + htmlTekst(fout) + '</p>';
   html += '<form method="post" action="/quiz/start">';
+  html += '<p><label>Welke quiz speel je? <select name="quiz" required>';
+  for (const [bestand, quiz] of quizzen) {
+    html += '<option value="' + htmlTekst(bestand) + '">' + htmlTekst(quiz.naam) + '</option>';
+  }
+  html += '</select></label></p>';
   for (let i = 1; i <= 4; i++) {
     html += '<p><label>Naam speler ' + i + ': <input name="speler' + i + '" maxlength="40"' +
       (i <= 2 ? ' required' : '') + '></label></p>';
@@ -74,7 +104,7 @@ function quizStartPagina(fout = '') {
 }
 
 function volgendeBeurt(quiz) {
-  while (quiz.vraag < vragen.length) {
+  while (quiz.vraag < quiz.vragen.length) {
     if (!quiz.spelers[quiz.speler].gestopt &&
         quiz.spelers[quiz.speler].antwoorden[quiz.vraag] === null) {
       return;
@@ -88,7 +118,7 @@ function volgendeBeurt(quiz) {
 }
 
 function quizPagina(quiz, fout = '') {
-  if (quiz.vraag >= vragen.length) {
+  if (quiz.vraag >= quiz.vragen.length) {
     let resultaten = quiz.spelers.map((speler) => ({
       naam: speler.naam,
       r1: scoreRonde(speler.antwoorden.slice(0, 4)),
@@ -116,7 +146,7 @@ function quizPagina(quiz, fout = '') {
   }
 
   let speler = quiz.spelers[quiz.speler];
-  let vraag = vragen[quiz.vraag];
+  let vraag = quiz.vragen[quiz.vraag];
   let html = kop('Quizspel');
   html += '<h1>Quizspel</h1><p>Beurt van ' + htmlTekst(speler.naam) + '</p>';
   html += '<p>Ronde ' + (Math.floor(quiz.vraag / 4) + 1) + ', vraag ' + (quiz.vraag % 4 + 1) + ' van 4</p>';
@@ -144,12 +174,16 @@ const server = http.createServer(async function (req, res) {
   } else if (req.method === 'POST' && url.pathname === '/quiz/start') {
     let formulier = await leesFormulier(req);
     let namen = [1, 2, 3, 4].map((nummer) => (formulier.get('speler' + nummer) || '').trim()).filter(Boolean);
-    if (namen.length < 2 || namen.length > 4) {
+    let gekozenQuiz = quizzen.get(formulier.get('quiz'));
+    if (!gekozenQuiz) {
+      stuurPagina(res, quizStartPagina('Kies een quiz uit de lijst.'), 400);
+    } else if (namen.length < 2 || namen.length > 4) {
       stuurPagina(res, quizStartPagina('Vul de namen van 2 tot 4 spelers in.'), 400);
     } else {
       let id = randomUUID();
       let quiz = {
         id,
+        vragen: gekozenQuiz.vragen,
         spelers: namen.map((naam) => ({ naam, antwoorden: Array(8).fill(null), gestopt: false })),
         vraag: 0,
         speler: 0
@@ -162,7 +196,7 @@ const server = http.createServer(async function (req, res) {
     let quiz = spellen.get(formulier.get('id'));
     if (!quiz) {
       stuurPagina(res, kop('Quiz niet gevonden') + '<p>Deze quiz bestaat niet meer. <a href="/quiz">Start een nieuwe quiz</a>.</p>' + voet(), 404);
-    } else if (quiz.vraag >= vragen.length) {
+    } else if (quiz.vraag >= quiz.vragen.length) {
       stuurPagina(res, quizPagina(quiz));
     } else if (formulier.get('actie') === 'stop') {
       quiz.spelers[quiz.speler].gestopt = true;
@@ -172,7 +206,7 @@ const server = http.createServer(async function (req, res) {
     } else {
       let antwoordTekst = formulier.get('antwoord');
       let antwoord = Number(antwoordTekst);
-      let vraag = vragen[quiz.vraag];
+      let vraag = quiz.vragen[quiz.vraag];
       if (antwoordTekst === null || !/^\d+$/.test(antwoordTekst) ||
           !Number.isInteger(antwoord) || antwoord < 0 || antwoord >= vraag.opties.length) {
         stuurPagina(res, quizPagina(quiz, 'Kies eerst een antwoord.'), 400);

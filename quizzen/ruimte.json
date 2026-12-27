@@ -1,0 +1,12 @@
+[
+  { "tekst": "Welke planeet staat het dichtst bij de zon?", "opties": ["Venus", "Mercurius", "Aarde", "Mars"], "juist": 1 },
+  { "tekst": "Welke planeet staat bekend om zijn opvallende ringen?", "opties": ["Jupiter", "Neptunus", "Saturnus", "Uranus"], "juist": 2 },
+  { "tekst": "Hoe heet de natuurlijke satelliet van de aarde?", "opties": ["De maan", "Phobos", "Europa", "Titan"], "juist": 0 },
+  { "tekst": "Welke ster staat in het midden van ons zonnestelsel?", "opties": ["Polaris", "Sirius", "De zon", "Betelgeuze"], "juist": 2 },
+  { "tekst": "Welke planeet is de grootste in ons zonnestelsel?", "opties": ["Saturnus", "Jupiter", "Aarde", "Neptunus"], "juist": 1 },
+  { "tekst": "Hoe heet het sterrenstelsel waarin ons zonnestelsel ligt?", "opties": ["Andromedastelsel", "Driehoekstelsel", "Melkweg", "Sombrerostelsel"], "juist": 2 },
+  { "tekst": "Welke planeet wordt de rode planeet genoemd?", "opties": ["Mars", "Venus", "Mercurius", "Jupiter"], "juist": 0 },
+  { "tekst": "Wat is een vallende ster meestal?", "opties": ["Een komeet", "Een meteoor", "Een satelliet", "Een planeet"], "juist": 1 },
+  { "tekst": "Welke planeet is bekend om zijn grote rode vlek?", "opties": ["Mars", "Jupiter", "Saturnus", "Venus"], "juist": 1 },
+  { "tekst": "Hoe heet het toestel waarmee mensen in een baan om de aarde kunnen leven en werken?", "opties": ["Hubble", "Voyager", "Internationaal Ruimtestation", "James Webb"], "juist": 2 }
+]
