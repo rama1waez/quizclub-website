@@ -2,7 +2,7 @@
 // alles staat hier, dan moet je niet zoeken
 import http from 'http';
 import fs from 'fs';
-import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde } from './stats.js';
+import { getTot, medaille, winnaar, aantalGeslaagden, gemiddelde, meestVerbeterd } from './stats.js';
 
 const SITE_CODE = process.env.SITE_CODE;
 if (!SITE_CODE) {
@@ -59,6 +59,12 @@ const server = http.createServer(function (req, res) {
         '</td><td>' + t + '</td><td>' + medaille(t) + '</td></tr>';
     }
     html += '</table>';
+    let verbeterdeSpelers = meestVerbeterd(data);
+    if (verbeterdeSpelers.length > 0) {
+      html += '<p>Meest verbeterd: ' + verbeterdeSpelers.join(', ') + '</p>';
+    } else {
+      html += '<p>Niemand ging vooruit</p>';
+    }
     let w = winnaar(data);
     html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
     html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van ' + data.length + '</p>';

@@ -40,3 +40,19 @@ export function gemiddelde(lijst) {
   }
   return s / lijst.length;
 }
+
+export function meestVerbeterd(lijst) {
+  let hoogsteVerbetering = 0;
+  let namen = [];
+  for (let i = 0; i < lijst.length; i++) {
+    let p = lijst[i];
+    let verbetering = (p.r2 ?? 0) - (p.r1 ?? 0);
+    if (verbetering > hoogsteVerbetering) {
+      hoogsteVerbetering = verbetering;
+      namen = [p.naam];
+    } else if (verbetering === hoogsteVerbetering && verbetering > 0) {
+      namen.push(p.naam);
+    }
+  }
+  return namen;
+}

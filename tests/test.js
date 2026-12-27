@@ -3,7 +3,8 @@ import {
   medaille,
   winnaar,
   aantalGeslaagden,
-  gemiddelde
+  gemiddelde,
+  meestVerbeterd
 } from '../stats.js';
 
 let fouten = 0;
@@ -56,5 +57,42 @@ check(
   25
 );
 
-console.log(`${fouten} FOUT van 9 tests`);
+check(
+  'Meest verbeterde speler',
+  JSON.stringify(meestVerbeterd([
+    { naam: 'Amira', r1: 10, r2: 15 },
+    { naam: 'Jonas', r1: 12, r2: 14 }
+  ])),
+  JSON.stringify(['Amira'])
+);
+
+check(
+  'Gemiste ronde telt als nul bij verbetering',
+  JSON.stringify(meestVerbeterd([
+    { naam: 'Ronde 1 gemist', r1: null, r2: 4 },
+    { naam: 'Ronde 2 gemist', r1: 8, r2: null }
+  ])),
+  JSON.stringify(['Ronde 1 gemist'])
+);
+
+check(
+  'Alle spelers met gelijke hoogste verbetering',
+  JSON.stringify(meestVerbeterd([
+    { naam: 'Eerste', r1: 10, r2: 14 },
+    { naam: 'Tweede', r1: 12, r2: 16 },
+    { naam: 'Derde', r1: 10, r2: 13 }
+  ])),
+  JSON.stringify(['Eerste', 'Tweede'])
+);
+
+check(
+  'Niemand ging vooruit',
+  JSON.stringify(meestVerbeterd([
+    { naam: 'Gelijk', r1: 10, r2: 10 },
+    { naam: 'Achteruit', r1: 12, r2: 8 }
+  ])),
+  JSON.stringify([])
+);
+
+console.log(`${fouten} FOUT van 13 tests`);
 if (fouten > 0) process.exitCode = 1;

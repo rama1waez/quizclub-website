@@ -76,4 +76,8 @@ node tests/test.js
 
 ## AI-gebruik
 
+## Meest verbeterd
+
+Onder de tabel staat welke speler het meest vooruitging van ronde 1 naar ronde 2 (ronde 2 min ronde 1). Een gemiste ronde telt als 0. Bij gelijke stand staan alle namen er. Gaat niemand vooruit, dan staat er "Niemand ging vooruit".
+
 GitHub Copilot verplaatste de berekeningen naar `stats.js`, schreef de tests en herstelde de fouten. Ik controleerde dit met `node tests/test.js`, `git diff` en de pagina.
