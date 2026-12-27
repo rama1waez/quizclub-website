@@ -76,3 +76,11 @@ Onder de tabel staat welke speler het meest vooruitging van ronde 1 naar ronde 2
 GitHub Copilot verplaatste de berekeningen naar `stats.js`, schreef de tests en herstelde de fouten. Ik controleerde dit met `node tests/test.js`, `git diff` en de pagina.
 
 M3: GitHub Copilot maakte het plan, de tests en de code voor Meest verbeterd. Ik controleerde dit met node tests/test.js, git status --short, git diff en de pagina.
+
+## Quizspel
+
+Twee tot vier spelers spelen op dezelfde computer in de browser, op /quiz.
+Er zijn twee rondes met elk 4 vragen. De spelers antwoorden om de beurt.
+Een juist antwoord geeft 5 punten, een fout antwoord 0. Per ronde kan je dus 0 tot en met 20 punten halen.
+Op het einde komt er een scorebord. Bij een gelijk totaal gelden de regels van de quiz.
+Stopt een speler, dan tellen zijn overige vragen als 0.
