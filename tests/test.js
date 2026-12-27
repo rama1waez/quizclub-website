@@ -6,6 +6,7 @@ import {
   gemiddelde,
   meestVerbeterd
 } from '../stats.js';
+import { puntenVoorAntwoord, scoreRonde, totaalscore } from '../quizspel.js';
 
 let fouten = 0;
 
@@ -20,6 +21,18 @@ function check(naam, werkelijk, verwacht) {
 
 check('Totaal van een speler', getTot({ r1: 12, r2: 8 }), 20);
 check('Gemiste ronde telt als nul', getTot({ r1: 12, r2: 0 }), 12);
+
+check('Juist antwoord geeft 5 punten', puntenVoorAntwoord(true), 5);
+check('Fout antwoord geeft 0 punten', puntenVoorAntwoord(false), 0);
+check('Vier juiste antwoorden geven 20 punten', scoreRonde([true, true, true, true]), 20);
+check('Niet beantwoorde vragen tellen als nul', scoreRonde([true, false, true]), 10);
+check('Totaal telt de punten van beide rondes op', totaalscore([
+  [true, true, false, false],
+  [true, true, true, false]
+]), 25);
+check('Een gestopte quiz telt de tweede ronde als nul', totaalscore([
+  [true, false, false, false]
+]), 5);
 
 check('Medaille vanaf 35 is goud', medaille(35), 'goud');
 check('Medaille vanaf 30 is zilver', medaille(30), 'zilver');
@@ -36,6 +49,15 @@ const volledigGelijk = [
   { naam: 'Tweede', r1: 10, r2: 10 }
 ];
 check('Bij gelijk totaal en ronde 2 wint de eerste', winnaar(volledigGelijk).naam, 'Eerste');
+
+check(
+  'Quizscores gebruiken ronde 2 als eerste tiebreaker',
+  winnaar([
+    { naam: 'Eerste', r1: scoreRonde([true, true, true, true]), r2: scoreRonde([true, false, false, false]) },
+    { naam: 'Tweede', r1: scoreRonde([true, true, false, false]), r2: scoreRonde([true, true, true, false]) }
+  ]).naam,
+  'Tweede'
+);
 
 check(
   'Geslaagd vanaf 20 punten',
@@ -94,5 +116,5 @@ check(
   JSON.stringify([])
 );
 
-console.log(`${fouten} FOUT van 13 tests`);
+console.log(`${fouten} FOUT van 20 tests`);
 if (fouten > 0) process.exitCode = 1;
