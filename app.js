@@ -40,7 +40,7 @@ function kop(titel) {
 }
 
 function voet() {
-  return '<footer>Quizclub - alle rechten voorbehouden</footer></body></html>';
+  return '<footer>Quizclub - MIT-licentie, (c) 2026 Dimatri Godunov</footer></body></html>';
 }
 
 const server = http.createServer(function (req, res) {
@@ -69,8 +69,6 @@ const server = http.createServer(function (req, res) {
     html += '<p class="winnaar">Winnaar: ' + w.naam + ' (' + getTot(w) + ')</p>';
     html += '<p>Geslaagd: ' + aantalGeslaagden(data) + ' van ' + data.length + '</p>';
     html += '<p>Gemiddelde: ' + gemiddelde(data) + '</p>';
-    // confetti voor de winnaar!!
-    html += '<script src="/lib/confetti.js"></script><script>feestregen();</script>';
     html += voet();
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
@@ -109,12 +107,9 @@ const server = http.createServer(function (req, res) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   } else if (url.pathname == '/admin/publiceer') {
-    console.log('publiceren met code ' + SITE_CODE);
+    console.log('publiceren');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(kop('Publiceren') + '<p>Uitslag verstuurd naar de website van de club.</p>' + voet());
-  } else if (url.pathname == '/lib/confetti.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript' });
-    res.end(fs.readFileSync('lib/confetti.js'));
   } else if (url.pathname == '/style.css') {
     res.writeHead(200, { 'Content-Type': 'text/css' });
     res.end(fs.readFileSync('public/style.css'));
@@ -125,4 +120,4 @@ const server = http.createServer(function (req, res) {
 });
 
 server.listen(3000);
-console.log('server draait, code ' + SITE_CODE);
+console.log('server draait');

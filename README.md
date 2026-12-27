@@ -26,12 +26,6 @@ Deze website toont de scores van de laatste quizavond, met de winnaar, geslaagde
 
 ## Starten
 
-Installeer de afhankelijkheden:
-
-```sh
-npm install
-```
-
 Maak in de hoofdmap een `.env`-bestand met de clubcode:
 
 ```text
@@ -62,7 +56,6 @@ node tests/test.js
 - `data/scores.json`: scores van de laatste quizavond.
 - `data/uitslagen.csv`: uitslagen voor het archief.
 - `public/style.css`: opmaak van de website.
-- `lib/confetti.js`: confetti-effect voor de winnaar.
 - `extra/thema-winter/`: extra winterthema.
 
 ## Regels van de quiz
