@@ -22,39 +22,58 @@ Stuur geen pull requests naar deze repository. Je werk blijft in je eigen fork.
 
 # Website van de quizclub
 
-*Hieronder staat de README van de vorige beheerder. Ze is niet meer helemaal juist.*
+Deze website toont de scores van de laatste quizavond, met de winnaar, geslaagden en het gemiddelde. Je kunt ook het archief bekijken en de resultaten per speler opzoeken.
 
-website voor de quizclub. toont de scores van de laatste quizavond en het archief van alle avonden.
+## Starten
 
-## starten
+Installeer de afhankelijkheden:
 
-```
+```sh
 npm install
-cp .env.example .env
 ```
 
-zet daarna de code van de club in .env, achter SITE_CODE= (de code staat in NOTES.txt). start dan de server:
+Maak in de hoofdmap een `.env`-bestand met de clubcode:
 
+```text
+SITE_CODE=je-clubcode
 ```
+
+Start de server met een recente versie van Node.js:
+
+```sh
 node --env-file=.env app.js
 ```
 
-ga dan naar http://localhost:3000
+Open daarna <http://localhost:3000>. De resultaten van de laatste quizavond staan op de startpagina. Het archief staat op `/archief`.
 
-## regels van de quiz
+## Tests uitvoeren
 
-- 2 rondes, elke ronde 0 tot en met 20 punten
-- totaal = ronde 1 + ronde 2
-- geslaagd met een totaal van minstens 20
-- gemiddelde = alle totalen samen, gedeeld door het aantal spelers
-- een gemiste ronde telt als 0
-- medailles: goud vanaf 35, zilver vanaf 30, brons vanaf 25
-- winnaar = hoogste totaal. bij een gelijk totaal wint de hoogste score in ronde 2. is dat ook gelijk, dan de eerste in de lijst
+Voer vanuit de hoofdmap uit:
 
-## publiceren
+```sh
+node tests/test.js
+```
 
-ga naar /admin/publiceer, dan gaat de uitslag naar de website van de club. de code staat in .env.
+## Bestanden
 
-## todo
+- `app.js`: start de webserver en maakt de pagina's voor de laatste quizavond, het archief en spelers.
+- `stats.js`: berekent totalen, medailles, winnaar, geslaagden en gemiddelde.
+- `tests/test.js`: tests voor de berekeningen en de quizregels.
+- `data/scores.json`: scores van de laatste quizavond.
+- `data/uitslagen.csv`: uitslagen voor het archief.
+- `public/style.css`: opmaak van de website.
+- `lib/confetti.js`: confetti-effect voor de winnaar.
+- `extra/thema-winter/`: extra winterthema.
 
-zie NOTES.txt
+## Regels van de quiz
+
+- Er zijn twee rondes; elke ronde levert 0 tot en met 20 punten op.
+- Het totaal is de som van ronde 1 en ronde 2. Een gemiste ronde telt als 0.
+- Een speler is geslaagd met een totaal van minstens 20 punten.
+- Het gemiddelde is de som van alle spelerstotalen gedeeld door het aantal spelers.
+- Een totaal van minstens 25 punten geeft brons, minstens 30 zilver en minstens 35 goud.
+- De speler met het hoogste totaal wint. Bij gelijke totalen wint de speler met de hoogste score in ronde 2. Is ook die score gelijk, dan wint de speler die als eerste in de lijst staat.
+
+## AI-gebruik
+
+GitHub Copilot verplaatste de berekeningen naar `stats.js`, schreef de tests en herstelde de fouten. Ik controleerde dit met `node tests/test.js`, `git diff` en de pagina.
